@@ -126,7 +126,9 @@ public final class XmlHelper {
             List<Node> nodes = new ArrayList<>();
             if (copy.getNodeType() == Node.DOCUMENT_NODE) {
                 for (Node child = copy.getFirstChild(); child != null; child = child.getNextSibling()) {
-                    nodes.add(child);
+                    if (child.getNodeType() != Node.DOCUMENT_TYPE_NODE) {
+                        nodes.add(child);
+                    }
                 }
             } else {
                 nodes.add(copy);
@@ -167,7 +169,7 @@ public final class XmlHelper {
             switch (child.getNodeType()) {
                 case Node.ELEMENT_NODE, Node.COMMENT_NODE, Node.PROCESSING_INSTRUCTION_NODE -> markup.add(child);
                 case Node.TEXT_NODE -> {
-                    if (child.getNodeValue().isBlank()) {
+                    if (isXmlWhitespace(child.getNodeValue())) {
                         blankTexts.add(child);
                     } else {
                         return;
@@ -201,6 +203,10 @@ public final class XmlHelper {
         }
 
         parent.appendChild(document.createTextNode(NEW_LINE + INDENT.repeat(depth)));
+    }
+
+    private static boolean isXmlWhitespace(String value) {
+        return value.chars().allMatch(c -> c == ' ' || c == '\t' || c == '\n' || c == '\r');
     }
 
     public static String prettyPrint(String xml){

@@ -149,4 +149,22 @@ class XmlHelperTest {
 
         assertEquals("\n  ", document.getDocumentElement().getFirstChild().getNodeValue());
     }
+
+    @Test
+    void prettyPrintKeepsNonXmlWhitespaceBetweenElements() {
+        String xml = "<r><a/>\u3000<b/></r>";
+
+        assertEquals(DECLARATION + xml + "\n", XmlHelper.prettyPrint(xml));
+    }
+
+    @Test
+    void prettyPrintDoesNotWriteAnEmptyLineForDoctype() {
+        String result = XmlHelper.prettyPrint("<!DOCTYPE r><r><a/></r>");
+
+        assertEquals(DECLARATION + """
+                <r>
+                   <a/>
+                </r>
+                """, result);
+    }
 }
